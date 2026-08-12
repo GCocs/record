@@ -1,0 +1,25 @@
+spring:
+  application:
+    name: record
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: ${SPRING_DATASOURCE_URL:}
+    username: ${SPRING_DATASOURCE_USERNAME:}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+
+  profiles:
+    default: local
+
+  jpa:
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+    database-platform: org.hibernate.dialect.MySQLDialect
+
+pushbullet:
+  access-token: ${PUSHBULLET_ACCESS_TOKEN:}
+  api-url: https://api.pushbullet.com/v2/pushes
+  reminder-title: "오늘의 식단 기록 알림"
+  reminder-body: "오늘 식단 기록을 아직 작성하지 않았어요. 잊기 전에 기록해 주세요!"

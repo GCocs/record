@@ -1,0 +1,19 @@
+pluginManagement {
+    repositories {
+        maven { url "https://maven-central-asia.storage-download.googleapis.com/maven2/" }
+        gradlePluginPortal {
+            content {
+                includeModuleByRegex ".*", ".*\\.gradle\\.plugin"
+            }
+        }
+    }
+}
+
+dependencyResolutionManagement {
+    repositoriesMode = RepositoriesMode.PREFER_SETTINGS
+    repositories {
+        maven { url "https://maven-central-asia.storage-download.googleapis.com/maven2/" }
+    }
+}
+
+rootProject.name = 'record'

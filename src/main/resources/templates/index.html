@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<!-- 타임리프 네임스페이스 추가 -->
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>스마트 다이어트 캘린더</title>
+    <!-- css 경로도 타임리프 문법 적용 -->
+    <link rel="stylesheet" th:href="@{/css/style.css}"> 
+</head>
+<body>
+
+    <!-- 🎯 예쁘게 다듬은 상단 캡슐형 네비게이션 -->
+    <header style="padding-top: 60px; text-align: center;">
+        <div style="display: inline-flex; background: #ffffff; padding: 6px; border-radius: 50px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); gap: 5px;">
+            <a th:href="@{/}" style="padding: 12px 28px; text-decoration: none; color: white; background: #4caf50; border-radius: 40px; font-weight: 600; font-size: 1.05rem;">📅 캘린더 뷰</a>
+            <a th:href="@{/report}" style="padding: 12px 28px; text-decoration: none; color: #777; background: transparent; border-radius: 40px; font-weight: 600; font-size: 1.05rem; transition: 0.2s;">📊 통계 보고서</a>
+            <a th:href="@{/pushbullet/test}" style="padding: 12px 28px; text-decoration: none; color: #777; background: transparent; border-radius: 40px; font-weight: 600; font-size: 1.05rem; transition: 0.2s;">🔔 푸시 알림</a>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- 컨트롤러에서 넘겨준 Model 데이터 출력 -->
+        <div class="calendar-header">
+            <button id="prevMonth">&lt;</button>
+            <h2 id="currentMonth" th:text="${currentYear} + '년 ' + ${currentMonth} + '월'">2026년 7월</h2>
+            <button id="nextMonth">&gt;</button>
+        </div>
+        
+        <!-- 나머지 구조는 기존 HTML과 동일하게 유지... -->
+         <div class="calendar-grid">
+            <!-- 요일 헤더 -->
+            <div class="day-name">일</div>
+            <div class="day-name">월</div>
+            <div class="day-name">화</div>
+            <div class="day-name">수</div>
+            <div class="day-name">목</div>
+            <div class="day-name">금</div>
+            <div class="day-name">토</div>
+            <!-- 날짜 그리드가 JS로 렌더링될 영역 -->
+            <div id="calendarDays" class="days-container"></div>
+        </div>
+        <section class="record-section">
+            <div class="card">
+                <h3 id="selectedDateText">오늘의 기록</h3>
+                <form id="recordForm">
+                    <div class="form-group">
+                        <label for="weight">몸무게 (kg)</label>
+                        <input type="number" id="weight" step="0.1" placeholder="예: 70.5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>수면 상태 (1~5)</label>
+                        <input type="range" id="sleepCondition" min="1" max="5" value="3">
+                        <div class="range-labels">
+                            <span>피곤함</span>
+                            <span>개운함</span>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mealAmount">전날 식사량</label>
+                        <select id="mealAmount" required>
+                            <option value="">선택해주세요</option>
+                            <option value="조금">조금 먹음</option>
+                            <option value="적당함">적당함</option>
+                            <option value="과식">과식함</option>
+                            <option value="야식">야식 먹음</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="activityLevel">오늘의 활동량</label>
+                        <select id="activityLevel" required>
+                            <option value="">선택해주세요</option>
+                            <option value="없음">숨쉬기 운동만</option>
+                            <option value="가벼움">가벼운 걷기</option>
+                            <option value="격렬함">땀나는 운동</option>
+                        </select>
+                    </div>
+
+                    <button type="submit" class="submit-btn">기록 저장 및 코칭받기</button>
+                </form>
+            </div>
+
+            <!-- LLM 코칭 결과 카드 -->
+            <div class="card llm-card" id="llmCard" style="display: none;">
+                <h3>🤖 AI 다이어트 코치</h3>
+                <div id="llmFeedback" class="feedback-content">
+                    <!-- JS에서 피드백이 주입됩니다 -->
+                </div>
+            </div>
+        </section>
+    </div>
+    
+    <script th:src="@{/js/app.js}"></script>
+</body>
+</html>

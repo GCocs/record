@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pushbullet 푸시 테스트</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/pushbullet-test.css}">
+</head>
+<body>
+    <header class="test-header">
+        <nav class="main-navigation" aria-label="주 메뉴">
+            <a th:href="@{/}">📅 캘린더 뷰</a>
+            <a th:href="@{/report}">📊 통계 보고서</a>
+            <a class="active" th:href="@{/pushbullet/test}">🔔 푸시 알림</a>
+        </nav>
+    </header>
+
+    <main class="pushbullet-test-container">
+        <section class="page-intro">
+            <span class="eyebrow">PUSHBULLET NOTIFICATION</span>
+            <h1>휴대폰 푸시 연결 및 테스트</h1>
+            <p>Pushbullet 앱이 로그인된 모든 기기로 식단 기록 알림을 보내보세요.</p>
+        </section>
+
+        <section class="test-grid">
+            <article class="test-card connection-card">
+                <div class="card-heading">
+                    <div class="pushbullet-symbol" aria-hidden="true">📲</div>
+                    <div>
+                        <span class="step-label">STEP 1</span>
+                        <h2>API 설정 확인</h2>
+                    </div>
+                </div>
+
+                <div class="connection-status">
+                    <span id="statusDot" class="status-dot loading"></span>
+                    <div>
+                        <strong id="connectionState">설정 상태 확인 중</strong>
+                        <p id="connectionMessage">서버의 Pushbullet 설정을 확인하고 있습니다.</p>
+                    </div>
+                </div>
+
+                <dl class="configuration-details">
+                    <div>
+                        <dt>Access Token</dt>
+                        <dd id="accessTokenStatus">확인 중</dd>
+                    </div>
+                    <div>
+                        <dt>발송 대상</dt>
+                        <dd>로그인된 모든 기기</dd>
+                    </div>
+                    <div>
+                        <dt>API Endpoint</dt>
+                        <dd id="apiUrl">-</dd>
+                    </div>
+                </dl>
+
+                <button id="refreshStatusButton" class="refresh-button" type="button">
+                    설정 상태 새로고침
+                </button>
+            </article>
+
+            <article class="test-card message-card">
+                <div class="card-heading">
+                    <div class="message-symbol" aria-hidden="true">🔔</div>
+                    <div>
+                        <span class="step-label">STEP 2</span>
+                        <h2>테스트 푸시 발송</h2>
+                    </div>
+                </div>
+
+                <form id="pushTestForm">
+                    <label for="testTitle">푸시 제목</label>
+                    <input id="testTitle" type="text" value="식단 기록 알림 테스트" required>
+
+                    <label for="testBody">푸시 내용</label>
+                    <textarea id="testBody" rows="5" required>Pushbullet 푸시 알림이 정상적으로 연결되었습니다.</textarea>
+
+                    <p class="form-help">
+                        Pushbullet 앱 알림 권한이 켜진 휴대폰으로 실제 발송됩니다.
+                    </p>
+
+                    <button id="sendPushButton" class="send-button" type="submit" disabled>
+                        테스트 푸시 보내기
+                    </button>
+                </form>
+
+                <div id="sendResult" class="send-result" role="status" aria-live="polite" hidden>
+                    <strong id="sendResultTitle"></strong>
+                    <p id="sendResultMessage"></p>
+                </div>
+            </article>
+        </section>
+
+        <section class="flow-guide" aria-label="알림 동작 방식">
+            <div><span>1</span><p>환경변수로<br><strong>Access Token 설정</strong></p></div>
+            <i aria-hidden="true">→</i>
+            <div><span>2</span><p>매일 20시<br><strong>오늘 기록 확인</strong></p></div>
+            <i aria-hidden="true">→</i>
+            <div><span>3</span><p>미기록이면<br><strong>휴대폰 푸시 발송</strong></p></div>
+        </section>
+    </main>
+
+    <script th:src="@{/js/pushbullet-test.js}"></script>
+</body>
+</html>
