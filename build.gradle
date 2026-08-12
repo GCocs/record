@@ -23,9 +23,9 @@ dependencies {
     implementation 'org.springframework.boot:spring-boot-starter-web'
     implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
 
-    // 2. Database & JPA (핵심 추가!)
-    implementation 'org.springframework.boot:spring-boot-starter-data-jpa' // DB 연결과 객체 매핑(ORM)을 위해 필수
-    runtimeOnly 'com.mysql:mysql-connector-j'
+    // 2. Database & JPA
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
 
     // 3. Lombok (코드 간소화)
     compileOnly 'org.projectlombok:lombok'
@@ -39,6 +39,7 @@ dependencies {
 
     // 5. Test (표준 스프링 부트 테스트 의존성으로 수정)
     testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'com.h2database:h2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
