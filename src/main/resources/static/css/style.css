@@ -219,11 +219,17 @@ body {
     color: #999;
 }
 
-/* 전송 버튼 */
-.submit-btn {
+/* 기록 저장 및 삭제 버튼 */
+.record-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.submit-btn,
+.delete-btn {
     width: 100%;
     padding: 15px;
-    background-color: #4caf50;
     color: white;
     border: none;
     border-radius: 10px;
@@ -231,6 +237,10 @@ body {
     font-weight: bold;
     cursor: pointer;
     transition: all 0.3s;
+}
+
+.submit-btn {
+    background-color: #4caf50;
     box-shadow: 0 4px 15px rgba(76, 175, 80, 0.2);
 }
 
@@ -238,6 +248,27 @@ body {
     background-color: #43a047;
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(76, 175, 80, 0.3);
+}
+
+.delete-btn {
+    color: #c0392b;
+    background-color: #fff5f4;
+    border: 1px solid #f1c5c0;
+}
+
+.delete-btn:hover {
+    color: white;
+    background-color: #e74c3c;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(231, 76, 60, 0.2);
+}
+
+.submit-btn:disabled,
+.delete-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+    transform: none;
+    box-shadow: none;
 }
 
 /* AI 코칭 결과 카드 */

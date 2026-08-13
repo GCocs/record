@@ -2,11 +2,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const calendarDays = document.getElementById('calendarDays');
     const selectedDateText = document.getElementById('selectedDateText');
     const recordForm = document.getElementById('recordForm');
+    const deleteRecordButton = document.getElementById('deleteRecordButton');
     const llmCard = document.getElementById('llmCard');
     const llmFeedback = document.getElementById('llmFeedback');
 
     let currentDate = new Date();
     let selectedDate = new Date();
+    let selectedRecordId = null;
     let monthlyData = {}; // 서버에서 받아온 이번 달 데이터를 저장할 객체
 
     function formatDate(date) {
@@ -37,6 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
     function drawCalendarGrid(year, month) {
         calendarDays.innerHTML = '';
         document.getElementById('currentMonth').innerText = `${year}년 ${month + 1}월`;
+
+        if (selectedDate.getFullYear() !== year
+                || selectedDate.getMonth() !== month) {
+            selectedDate = new Date(year, month, 1);
+        }
 
         const today = new Date();
         const firstDayIndex = new Date(year, month, 1).getDay();
@@ -88,6 +95,9 @@ document.addEventListener('DOMContentLoaded', () => {
     function updateFormWithRecord(record, dateStr) {
         selectedDateText.innerText = `${dateStr} 기록`;
         llmCard.style.display = 'none';
+        selectedRecordId = record ? record.id : null;
+        deleteRecordButton.hidden = !record;
+        deleteRecordButton.disabled = false;
 
         if (record) {
             document.getElementById('weight').value = record.weight;
@@ -128,7 +138,7 @@ document.addEventListener('DOMContentLoaded', () => {
             activityLevel: document.getElementById('activityLevel').value
         };
 
-        const submitBtn = e.target.querySelector('button');
+        const submitBtn = e.target.querySelector('button[type="submit"]');
         const originalText = submitBtn.innerText;
         submitBtn.innerText = '저장 및 분석 중... 🤖';
         submitBtn.disabled = true;
@@ -141,6 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify(requestData)
             });
             const saveResult = await saveRes.json();
+
+            if (!saveRes.ok) {
+                throw new Error(saveResult.message || '기록 저장에 실패했습니다.');
+            }
             
             // 2. LLM 코칭 요청 API
             const coachRes = await fetch('/api/v1/coaching/generate', {
@@ -159,10 +173,54 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (error) {
             console.error('Error:', error);
-            alert('오류가 발생했습니다.');
+            alert(error.message || '오류가 발생했습니다.');
         } finally {
             submitBtn.innerText = originalText;
             submitBtn.disabled = false;
+        }
+    });
+
+    deleteRecordButton.addEventListener('click', async () => {
+        if (selectedRecordId === null) return;
+
+        const selectedDateString = formatDate(selectedDate);
+        const confirmed = window.confirm(
+            `${selectedDateString} 기록을 삭제할까요? 삭제한 기록은 복구할 수 없습니다.`
+        );
+        if (!confirmed) return;
+
+        deleteRecordButton.disabled = true;
+        deleteRecordButton.innerText = '삭제 중...';
+
+        try {
+            const response = await fetch(
+                `/api/v1/records/${selectedRecordId}`,
+                { method: 'DELETE' }
+            );
+
+            if (response.status === 404) {
+                throw new Error('이미 삭제되었거나 존재하지 않는 기록입니다.');
+            }
+            if (!response.ok) {
+                throw new Error('기록 삭제에 실패했습니다.');
+            }
+
+            delete monthlyData[selectedDateString];
+            selectedRecordId = null;
+            recordForm.reset();
+            llmCard.style.display = 'none';
+            deleteRecordButton.hidden = true;
+            drawCalendarGrid(
+                currentDate.getFullYear(),
+                currentDate.getMonth()
+            );
+            alert('기록을 삭제했습니다.');
+        } catch (error) {
+            console.error('Delete error:', error);
+            alert(error.message);
+            deleteRecordButton.disabled = false;
+        } finally {
+            deleteRecordButton.innerText = '기록 삭제';
         }
     });
 });

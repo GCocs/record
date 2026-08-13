@@ -33,6 +33,17 @@ public class DietService {
         return repository.save(record);
     }
 
+    // 저장된 기록 삭제
+    @Transactional
+    public boolean deleteRecord(Long recordId) {
+        return repository.findById(recordId)
+                .map(record -> {
+                    repository.delete(record);
+                    return true;
+                })
+                .orElse(false);
+    }
+
     // 2. 월별 기록 조회
     @Transactional(readOnly = true)
     public List<DietRecord> getMonthlyRecords(String yearMonth) {
