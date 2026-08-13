@@ -151,6 +151,10 @@ document.addEventListener('DOMContentLoaded', () => {
                 body: JSON.stringify(requestData)
             });
             const saveResult = await saveRes.json();
+
+            if (!saveRes.ok) {
+                throw new Error(saveResult.message || '기록 저장에 실패했습니다.');
+            }
             
             // 2. LLM 코칭 요청 API
             const coachRes = await fetch('/api/v1/coaching/generate', {
@@ -169,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         } catch (error) {
             console.error('Error:', error);
-            alert('오류가 발생했습니다.');
+            alert(error.message || '오류가 발생했습니다.');
         } finally {
             submitBtn.innerText = originalText;
             submitBtn.disabled = false;

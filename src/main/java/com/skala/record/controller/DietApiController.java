@@ -3,6 +3,7 @@ package com.skala.record.controller;
 import com.skala.record.dto.RecordRequestDto;
 import com.skala.record.entity.DietRecord;
 import com.skala.record.service.DietService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -19,7 +20,7 @@ public class DietApiController {
 
     // [REQ-F01] 1. 데일리 기록 저장 (POST) 및 수정 (PUT) 통합 처리
     @PostMapping("/records")
-    public ResponseEntity<Map<String, Long>> saveRecord(@RequestBody RecordRequestDto requestDto) {
+    public ResponseEntity<Map<String, Long>> saveRecord(@Valid @RequestBody RecordRequestDto requestDto) {
         DietRecord saved = dietService.saveRecord(requestDto);
         return ResponseEntity.ok(Map.of("recordId", saved.getId()));
     }
