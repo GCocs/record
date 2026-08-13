@@ -24,6 +24,18 @@ public class DietApiController {
         return ResponseEntity.ok(Map.of("recordId", saved.getId()));
     }
 
+    // 저장된 데일리 기록 삭제
+    @DeleteMapping("/records/{recordId}")
+    public ResponseEntity<Void> deleteRecord(
+            @PathVariable Long recordId
+    ) {
+        if (!dietService.deleteRecord(recordId)) {
+            return ResponseEntity.notFound().build();
+        }
+
+        return ResponseEntity.noContent().build();
+    }
+
     // [REQ-F03] 2. 특정 월의 기록 리스트 조회 (GET)
     @GetMapping("/records")
     public ResponseEntity<List<DietRecord>> getMonthlyRecords(@RequestParam String yearMonth) {
@@ -60,4 +72,3 @@ public class DietApiController {
         return ResponseEntity.ok(Map.of("summary", summary));
     }
 }
-

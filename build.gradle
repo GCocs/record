@@ -25,7 +25,7 @@ dependencies {
 
     // 2. Database & JPA
     implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
-    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.postgresql:postgresql'
 
     // 3. Lombok (코드 간소화)
     compileOnly 'org.projectlombok:lombok'
