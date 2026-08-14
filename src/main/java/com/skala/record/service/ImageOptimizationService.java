@@ -13,6 +13,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.imageio.IIOImage;
 import javax.imageio.ImageIO;
+import javax.imageio.ImageReadParam;
 import javax.imageio.ImageReader;
 import javax.imageio.ImageWriteParam;
 import javax.imageio.ImageWriter;
@@ -67,8 +68,10 @@ public class ImageOptimizationService {
             byte[] originalBytes = file.getBytes();
             DecodedImage decoded = decodeAndValidate(originalBytes);
             int orientation = readExifOrientation(originalBytes);
-            BufferedImage normalized = orientAndNormalize(
-                    decoded.image(), orientation
+            BufferedImage normalized = orientNormalizeAndResize(
+                    decoded.image(),
+                    orientation,
+                    properties.targetLongSide()
             );
 
             BufferedImage encodedImage = null;
@@ -129,7 +132,18 @@ public class ImageOptimizationService {
                 int height = reader.getHeight(0);
                 validateDimensions(width, height);
 
-                BufferedImage image = reader.read(0);
+                ImageReadParam readParam = reader.getDefaultReadParam();
+                int subsampling = calculateSubsampling(width, height);
+                if (subsampling > 1) {
+                    readParam.setSourceSubsampling(
+                            subsampling,
+                            subsampling,
+                            0,
+                            0
+                    );
+                }
+
+                BufferedImage image = reader.read(0, readParam);
                 if (image == null) {
                     throw unsupportedFormat();
                 }
@@ -140,12 +154,25 @@ public class ImageOptimizationService {
         }
     }
 
-    private void validateDimensions(int width, int height) {
+    int calculateSubsampling(int width, int height) {
+        int sourceLongSide = Math.max(width, height);
+        return Math.max(1, sourceLongSide / properties.targetLongSide());
+    }
+
+    void validateDimensions(int width, int height) {
         long pixelCount = (long) width * height;
-        if (width <= 0
-                || height <= 0
-                || pixelCount > properties.maxPixelCount()
-                || Math.min(width, height) < properties.minShortSide()) {
+        if (width <= 0 || height <= 0) {
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "MEAL_IMAGE_INVALID_DIMENSION",
+                    "이미지 크기를 확인할 수 없습니다.");
+        }
+        if (pixelCount > properties.maxPixelCount()) {
+            throw error(HttpStatus.UNPROCESSABLE_ENTITY,
+                    "MEAL_IMAGE_TOO_MANY_PIXELS",
+                    "이미지 해상도가 너무 큽니다. %,d픽셀 이하의 이미지를 등록해 주세요."
+                            .formatted(properties.maxPixelCount()));
+        }
+        if (Math.min(width, height) < properties.minShortSide()) {
             throw error(HttpStatus.UNPROCESSABLE_ENTITY,
                     "MEAL_IMAGE_INVALID_DIMENSION",
                     "이미지의 짧은 변은 320px 이상이어야 합니다.");
@@ -170,15 +197,29 @@ public class ImageOptimizationService {
         return 1;
     }
 
-    private BufferedImage orientAndNormalize(
+    BufferedImage orientNormalizeAndResize(
             BufferedImage source,
-            int orientation
+            int orientation,
+            int targetLongSide
     ) {
         int sourceWidth = source.getWidth();
         int sourceHeight = source.getHeight();
         boolean swapDimensions = orientation >= 5 && orientation <= 8;
-        int targetWidth = swapDimensions ? sourceHeight : sourceWidth;
-        int targetHeight = swapDimensions ? sourceWidth : sourceHeight;
+        int orientedWidth = swapDimensions ? sourceHeight : sourceWidth;
+        int orientedHeight = swapDimensions ? sourceWidth : sourceHeight;
+        double resizeRatio = Math.min(
+                1.0,
+                (double) targetLongSide
+                        / Math.max(orientedWidth, orientedHeight)
+        );
+        int targetWidth = Math.max(
+                1,
+                (int) Math.round(orientedWidth * resizeRatio)
+        );
+        int targetHeight = Math.max(
+                1,
+                (int) Math.round(orientedHeight * resizeRatio)
+        );
 
         BufferedImage target = new BufferedImage(
                 targetWidth,
@@ -193,11 +234,17 @@ public class ImageOptimizationService {
                     RenderingHints.KEY_INTERPOLATION,
                     RenderingHints.VALUE_INTERPOLATION_BICUBIC
             );
-            graphics.drawImage(source, orientationTransform(
-                    orientation,
-                    sourceWidth,
-                    sourceHeight
-            ), null);
+            AffineTransform transform = AffineTransform.getScaleInstance(
+                    (double) targetWidth / orientedWidth,
+                    (double) targetHeight / orientedHeight
+            );
+            transform.concatenate(orientationTransform(
+                            orientation,
+                            sourceWidth,
+                            sourceHeight
+                    )
+            );
+            graphics.drawImage(source, transform, null);
         } finally {
             graphics.dispose();
         }

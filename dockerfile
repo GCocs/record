@@ -8,5 +8,6 @@ RUN ./gradlew bootJar
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
 COPY --from=builder /app/build/libs/*.jar app.jar
+ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=70.0 -Djava.awt.headless=true"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]
