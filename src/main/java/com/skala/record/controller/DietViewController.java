@@ -32,5 +32,10 @@ public class DietViewController {
     public String pushbulletTest() {
         return "pushbullet-test";
     }
+
+    @GetMapping("/meal-analysis")
+    public String mealAnalysis() {
+        return "meal-analysis";
+    }
         
 }

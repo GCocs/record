@@ -12,11 +12,40 @@ spring:
     default: local
 
   jpa:
+    open-in-view: false
     show-sql: true
     properties:
       hibernate:
         format_sql: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+
+openai:
+  api-key: ${OPENAI_API_KEY:}
+  model: ${OPENAI_MODEL:gpt-5.6-terra}
+  reasoning-effort: low
+  image-detail: high
+  max-output-tokens: 5000
+  timeout-seconds: 45
+  max-retries: 2
+  store: false
+  prompt-version: meal-analysis-v1
+
+meal-image:
+  max-upload-bytes: 10485760
+  max-pixel-count: 40000000
+  min-short-side: 320
+  target-long-side: 1280
+  jpeg-quality: 0.85
+  optimized-max-bytes: 2097152
+  storage-directory: ${MEAL_IMAGE_STORAGE_DIR:./data/meal-images}
+
+meal-analysis:
+  local-user-id: ${MEAL_ANALYSIS_LOCAL_USER_ID:local-user}
 
 pushbullet:
   access-token: ${PUSHBULLET_ACCESS_TOKEN:}
