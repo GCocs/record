@@ -77,10 +77,13 @@ textarea {
 /* =========================================
    3. 좌측: 캘린더 영역
 ========================================= */
+.calendar-section {
+    min-width: 0;
+    grid-column: 1;
+}
+
 /* 달력 헤더 (< 2026년 7월 >) */
 .calendar-header {
-    grid-column: 1;
-    grid-row: 1;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -117,8 +120,6 @@ textarea {
 
 /* 달력 그리드 (요일 및 날짜) */
 .calendar-grid {
-    grid-column: 1;
-    grid-row: 2;
     display: grid;
     grid-template-columns: repeat(7, 1fr);
     gap: 10px;
@@ -198,7 +199,6 @@ textarea {
 ========================================= */
 .record-section {
     grid-column: 2;
-    grid-row: 1 / span 2;
     display: flex;
     flex-direction: column;
     gap: 20px;
@@ -409,19 +409,12 @@ textarea {
         gap: 24px;
     }
 
-    .calendar-header {
+    .calendar-section {
         grid-column: 1;
-        grid-row: 1;
-    }
-
-    .calendar-grid {
-        grid-column: 1;
-        grid-row: 2;
     }
 
     .record-section {
         grid-column: 1;
-        grid-row: 3;
     }
 
     .report-container {
