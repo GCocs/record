@@ -37,7 +37,7 @@ openai:
 
 meal-image:
   max-upload-bytes: 10485760
-  max-pixel-count: 40000000
+  max-pixel-count: 16000000
   min-short-side: 320
   target-long-side: 1280
   jpeg-quality: 0.85

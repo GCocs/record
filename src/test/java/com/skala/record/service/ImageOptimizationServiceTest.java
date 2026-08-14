@@ -25,7 +25,7 @@ class ImageOptimizationServiceTest {
     void setUp() {
         service = new ImageOptimizationService(new MealImageProperties(
                 10 * 1024 * 1024,
-                40_000_000,
+                16_000_000,
                 320,
                 1280,
                 0.85f,
@@ -53,6 +53,40 @@ class ImageOptimizationServiceTest {
         assertThat(result.sha256()).hasSize(64);
         assertThat(result.bytes()[0] & 0xff).isEqualTo(0xff);
         assertThat(result.bytes()[1] & 0xff).isEqualTo(0xd8);
+    }
+
+    @Test
+    void calculatesSubsamplingBeforeDecodingHighResolutionImage() {
+        assertThat(service.calculateSubsampling(4032, 3024)).isEqualTo(3);
+        assertThat(service.calculateSubsampling(2000, 1000)).isEqualTo(1);
+    }
+
+    @Test
+    void rejectsExcessivePixelCountBeforeDecoding() {
+        assertThatThrownBy(() -> service.validateDimensions(5000, 4000))
+                .isInstanceOfSatisfying(MealAnalysisException.class, exception ->
+                        assertThat(exception.code())
+                                .isEqualTo("MEAL_IMAGE_TOO_MANY_PIXELS")
+                );
+    }
+
+    @Test
+    void rotatesAndResizesInSingleRgbBuffer() {
+        BufferedImage source = new BufferedImage(
+                2000,
+                1000,
+                BufferedImage.TYPE_INT_RGB
+        );
+
+        BufferedImage result = service.orientNormalizeAndResize(
+                source,
+                6,
+                1280
+        );
+
+        assertThat(result.getWidth()).isEqualTo(640);
+        assertThat(result.getHeight()).isEqualTo(1280);
+        assertThat(result.getType()).isEqualTo(BufferedImage.TYPE_INT_RGB);
     }
 
     @Test
