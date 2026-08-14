@@ -1,6 +1,7 @@
 package com.skala.record.controller;
 
 import com.skala.record.dto.MealAnalysisOperation;
+import com.skala.record.dto.MealAnalysisHistoryResponse;
 import com.skala.record.dto.MealAnalysisRequest;
 import com.skala.record.dto.MealAnalysisResponse;
 import com.skala.record.service.MealAnalysisService;
@@ -18,9 +19,11 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestPart;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -58,6 +61,14 @@ public class MealAnalysisController {
     @GetMapping("/{analysisId}")
     public MealAnalysisResponse get(@PathVariable UUID analysisId) {
         return mealAnalysisService.get(analysisId);
+    }
+
+    @Operation(summary = "저장된 식단 분석 이력 조회")
+    @GetMapping
+    public List<MealAnalysisHistoryResponse> history(
+            @RequestParam(defaultValue = "20") int limit
+    ) {
+        return mealAnalysisService.getHistory(limit);
     }
 
     @Operation(summary = "식단 분석 이미지 조회")

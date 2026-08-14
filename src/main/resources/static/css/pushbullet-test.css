@@ -364,13 +364,67 @@
 }
 
 @media (max-width: 480px) {
+    .test-header {
+        padding: 22px 12px 0;
+    }
+
+    .main-navigation {
+        padding: 5px;
+        border-radius: 16px;
+    }
+
+    .main-navigation a {
+        min-width: 0;
+        padding: 10px 4px;
+        font-size: 0.76rem;
+        text-align: center;
+        white-space: nowrap;
+    }
+
     .pushbullet-test-container {
         width: min(100% - 24px, 1040px);
-        margin-top: 34px;
+        margin: 32px auto 48px;
+    }
+
+    .page-intro {
+        margin-bottom: 24px;
+        padding-inline: 4px;
+    }
+
+    .page-intro h1 {
+        font-size: 1.75rem;
+        line-height: 1.2;
+    }
+
+    .page-intro p {
+        font-size: 0.88rem;
+        line-height: 1.6;
     }
 
     .test-card {
-        padding: 22px;
+        padding: 22px 18px;
+        border-radius: 18px;
+    }
+
+    .card-heading {
+        gap: 11px;
+        margin-bottom: 21px;
+    }
+
+    .pushbullet-symbol,
+    .message-symbol {
+        width: 44px;
+        height: 44px;
+        border-radius: 13px;
+    }
+
+    .card-heading h2 {
+        font-size: 1.18rem;
+    }
+
+    #testTitle,
+    #testBody {
+        font-size: 16px;
     }
 
     .configuration-details div {
@@ -382,5 +436,15 @@
     .configuration-details dd {
         max-width: 100%;
         text-align: left;
+    }
+
+    .flow-guide {
+        padding: 18px;
+    }
+}
+
+@media (max-width: 350px) {
+    .main-navigation a {
+        font-size: 0.7rem;
     }
 }

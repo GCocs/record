@@ -13,9 +13,9 @@
         <span>Record</span>
     </a>
     <nav class="nav-tabs" aria-label="주 메뉴">
-        <a th:href="@{/}">캘린더</a>
-        <a class="active" th:href="@{/meal-analysis}">사진 분석</a>
-        <a th:href="@{/report}">리포트</a>
+        <a th:href="@{/}">📅 캘린더</a>
+        <a class="active" th:href="@{/meal-analysis}">📷 사진 분석</a>
+        <a th:href="@{/report}">📊 리포트</a>
     </nav>
 </header>
 
@@ -204,6 +204,21 @@
                 <button id="newAnalysisButton" class="new-analysis-button" type="button">새 사진 분석하기</button>
             </div>
         </section>
+    </section>
+
+    <section class="analysis-history" aria-labelledby="historyTitle">
+        <div class="history-heading">
+            <div>
+                <span class="eyebrow">MEAL ARCHIVE</span>
+                <h2 id="historyTitle">지난 식단 분석</h2>
+                <p>사진으로 분석했던 식단 보고서를 다시 확인할 수 있어요.</p>
+            </div>
+            <button id="refreshHistoryButton" class="refresh-history-button" type="button">새로고침</button>
+        </div>
+        <p id="historyError" class="history-error" role="alert" hidden></p>
+        <div id="analysisHistoryList" class="analysis-history-list" aria-live="polite">
+            <p class="history-message">저장된 분석을 불러오는 중입니다.</p>
+        </div>
     </section>
 </main>
 

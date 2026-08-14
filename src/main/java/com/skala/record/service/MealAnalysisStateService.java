@@ -9,10 +9,12 @@ import com.skala.record.repository.MealAnalysisRepository;
 import com.skala.record.entity.MealAnalysisStatus;
 import com.skala.record.exception.MealAnalysisException;
 import com.skala.record.dto.OptimizedImage;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -128,6 +130,21 @@ public class MealAnalysisStateService {
                         "MEAL_ANALYSIS_NOT_FOUND",
                         "식단 분석 결과를 찾을 수 없습니다."
                 ));
+    }
+
+    @Transactional(readOnly = true)
+    public List<MealAnalysis> findHistory(String userId, int limit) {
+        int safeLimit = Math.max(1, Math.min(limit, 50));
+        return repository
+                .findByUserIdAndStatusInOrderByEatenAtDescCreatedAtDesc(
+                        userId,
+                        List.of(
+                                MealAnalysisStatus.COMPLETED,
+                                MealAnalysisStatus.NEEDS_RETAKE,
+                                MealAnalysisStatus.REVIEW_REQUIRED
+                        ),
+                        PageRequest.of(0, safeLimit)
+                );
     }
 
     private MealAnalysis findRequired(UUID analysisId) {

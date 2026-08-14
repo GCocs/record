@@ -186,6 +186,56 @@ class MealAnalysisServiceTest {
         verify(stateService, never()).prepare(anyString(), any(), any());
     }
 
+    @Test
+    void returnsSavedAnalysisHistoryWithoutAnotherAiCall() throws Exception {
+        MealAnalysisRequest request = request();
+        MealAnalysis analysis = MealAnalysis.requested(
+                UUID.randomUUID(),
+                "local-user",
+                request.mealType(),
+                request.eatenAt(),
+                request.goal(),
+                request.memo(),
+                "gpt-5.6-terra",
+                "meal-analysis-v1"
+        );
+        MealVisionAnalysis vision = new MealVisionAnalysis(
+                validResult(), "resp_123", 10, 10, 0, 100
+        );
+        analysis.complete(
+                MealAnalysisStatus.COMPLETED,
+                optimizedImage(),
+                "meal.jpg",
+                new ObjectMapper().writeValueAsString(validResult()),
+                vision,
+                500.0,
+                700.0,
+                78,
+                0.82
+        );
+        when(stateService.findHistory("local-user", 20))
+                .thenReturn(List.of(analysis));
+
+        var history = service.getHistory(20);
+
+        assertThat(history).hasSize(1);
+        assertThat(history.getFirst().analysisId()).isEqualTo(analysis.getId());
+        assertThat(history.getFirst().totalCaloriesMin()).isEqualTo(500.0);
+        assertThat(history.getFirst().totalCaloriesMax()).isEqualTo(700.0);
+        assertThat(history.getFirst().balanceScore()).isEqualTo(78);
+        assertThat(history.getFirst().imageUrl())
+                .isEqualTo(
+                        "/api/v1/meal-analyses/"
+                                + analysis.getId()
+                                + "/image"
+                );
+        verifyNoInteractions(
+                imageOptimizationService,
+                mealVisionAnalyzer,
+                imageStorage
+        );
+    }
+
     private MealAnalysisRequest request() {
         return new MealAnalysisRequest(
                 MealType.LUNCH,
