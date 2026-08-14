@@ -3,6 +3,7 @@ package com.skala.record.service;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.skala.record.dto.MealAnalysisContext;
+import com.skala.record.dto.MealAnalysisHistoryResponse;
 import com.skala.record.dto.MealAnalysisOperation;
 import com.skala.record.dto.MealAnalysisPreparation;
 import com.skala.record.dto.MealAnalysisRequest;
@@ -26,6 +27,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -177,6 +179,12 @@ public class MealAnalysisService {
         ));
     }
 
+    public List<MealAnalysisHistoryResponse> getHistory(int limit) {
+        return stateService.findHistory(currentUserId(), limit).stream()
+                .map(this::toHistoryResponse)
+                .toList();
+    }
+
     public StoredMealImage getImage(UUID analysisId) {
         MealAnalysis analysis = stateService.getOwned(
                 analysisId,
@@ -194,6 +202,23 @@ public class MealAnalysisService {
 
     private MealAnalysisResponse toResponse(MealAnalysis analysis) {
         return toResponse(analysis, null);
+    }
+
+    private MealAnalysisHistoryResponse toHistoryResponse(
+            MealAnalysis analysis
+    ) {
+        return new MealAnalysisHistoryResponse(
+                analysis.getId(),
+                analysis.getStatus(),
+                analysis.getMealType(),
+                analysis.getEatenAt(),
+                imageUrl(analysis),
+                analysis.getTotalCaloriesMin(),
+                analysis.getTotalCaloriesMax(),
+                analysis.getBalanceScore(),
+                analysis.getOverallConfidence(),
+                analysis.getCreatedAt()
+        );
     }
 
     private MealAnalysisResponse toResponse(
@@ -218,9 +243,7 @@ public class MealAnalysisService {
                 analysis.getStatus(),
                 analysis.getMealType(),
                 analysis.getEatenAt(),
-                analysis.getImageObjectKey() == null
-                        ? null
-                        : "/api/v1/meal-analyses/" + analysis.getId() + "/image",
+                imageUrl(analysis),
                 result == null ? null : result.imageQuality,
                 result == null ? null : result.foods,
                 result == null ? null : result.totalNutrition,
@@ -232,6 +255,12 @@ public class MealAnalysisService {
                 resolvedMessage,
                 DISCLAIMER
         );
+    }
+
+    private String imageUrl(MealAnalysis analysis) {
+        return analysis.getImageObjectKey() == null
+                ? null
+                : "/api/v1/meal-analyses/" + analysis.getId() + "/image";
     }
 
     private String serialize(MealAiAnalysisResult result) {
