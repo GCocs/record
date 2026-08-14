@@ -15,12 +15,25 @@ document.addEventListener('DOMContentLoaded', () => {
     const analysisResult = document.getElementById('analysisResult');
     const completedContent = document.getElementById('completedContent');
     const retakeBox = document.getElementById('retakeBox');
+    const resultImage = document.getElementById('resultImage');
+    const resultImageWrap = resultImage.closest('.result-image-wrap');
+    const historyList = document.getElementById('analysisHistoryList');
+    const historyError = document.getElementById('historyError');
+    const refreshHistoryButton = document.getElementById('refreshHistoryButton');
 
     let selectedFile = null;
     let previewUrl = null;
     let requestId = createRequestId();
 
     eatenAtInput.value = toDateTimeLocal(new Date());
+    loadHistory();
+
+    resultImage.addEventListener('error', () => {
+        resultImage.hidden = true;
+        resultImageWrap.hidden = true;
+    });
+
+    refreshHistoryButton.addEventListener('click', loadHistory);
 
     dropZone.addEventListener('click', (event) => {
         if (event.target.closest('button')) return;
@@ -78,6 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
             const response = await requestAnalysis();
             renderResult(response);
+            loadHistory();
         } catch (error) {
             showError(error.message || '식단 분석 중 오류가 발생했습니다.');
             showEmptyResult();
@@ -196,7 +210,16 @@ document.addEventListener('DOMContentLoaded', () => {
             Number.isFinite(confidence)
                 ? `CONFIDENCE ${Math.round(confidence * 100)}%`
                 : '';
-        document.getElementById('resultImage').src = data.imageUrl || previewUrl;
+        const imageUrl = data.imageUrl || previewUrl;
+        if (imageUrl) {
+            resultImageWrap.hidden = false;
+            resultImage.hidden = false;
+            resultImage.src = imageUrl;
+        } else {
+            resultImageWrap.hidden = true;
+            resultImage.hidden = true;
+            resultImage.removeAttribute('src');
+        }
         document.getElementById('qualityScore').textContent = data.imageQuality
             ? `IMAGE QUALITY ${Math.round(data.imageQuality.score * 100)}%`
             : '';
@@ -229,6 +252,175 @@ document.addEventListener('DOMContentLoaded', () => {
             'confirmationQuestions',
             data.confirmationQuestions || []
         );
+    }
+
+    async function loadHistory() {
+        hideHistoryError();
+        refreshHistoryButton.disabled = true;
+        try {
+            const response = await fetch('/api/v1/meal-analyses?limit=20');
+            const payload = await readJson(response);
+            if (!response.ok) {
+                throw new Error(payload.message || '지난 분석을 불러오지 못했습니다.');
+            }
+            renderHistory(Array.isArray(payload) ? payload : []);
+        } catch (error) {
+            renderHistoryMessage(
+                error.message || '지난 분석을 불러오지 못했습니다.',
+                true
+            );
+        } finally {
+            refreshHistoryButton.disabled = false;
+        }
+    }
+
+    function renderHistory(items) {
+        historyList.replaceChildren();
+        if (items.length === 0) {
+            renderHistoryMessage('아직 저장된 식단 분석이 없습니다.');
+            return;
+        }
+
+        items.forEach(item => {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'history-item';
+            button.addEventListener('click', () => openHistoryItem(
+                item.analysisId,
+                button
+            ));
+
+            const thumbnail = element('div', 'history-thumbnail');
+            const placeholder = textElement('span', 'NO IMAGE');
+            thumbnail.append(placeholder);
+            if (item.imageUrl) {
+                const image = document.createElement('img');
+                image.alt = `${mealTypeLabel(item.mealType)} 식단 사진`;
+                image.loading = 'lazy';
+                image.addEventListener('load', () => {
+                    placeholder.hidden = true;
+                });
+                image.addEventListener('error', () => {
+                    image.remove();
+                    placeholder.hidden = false;
+                });
+                image.src = item.imageUrl;
+                thumbnail.prepend(image);
+            }
+
+            const content = element('div', 'history-item-content');
+            const topline = element('div', 'history-item-topline');
+            const status = textElement(
+                'span',
+                statusLabel(item.status),
+                'history-status'
+            );
+            if (item.status !== 'COMPLETED') status.classList.add('warning');
+            topline.append(
+                status,
+                textElement('time', formatMealDate(item.eatenAt))
+            );
+
+            const title = textElement(
+                'h3',
+                `${mealTypeLabel(item.mealType)} 식단 보고서`
+            );
+            const metrics = element('div', 'history-metrics');
+            metrics.append(
+                historyMetric(
+                    '추정 열량',
+                    calorieHistoryText(
+                        item.totalCaloriesMin,
+                        item.totalCaloriesMax
+                    )
+                ),
+                historyMetric(
+                    '균형 점수',
+                    Number.isFinite(item.balanceScore)
+                        ? `${item.balanceScore}점`
+                        : '-'
+                )
+            );
+            content.append(topline, title, metrics);
+            button.append(thumbnail, content);
+            historyList.append(button);
+        });
+    }
+
+    async function openHistoryItem(analysisId, button) {
+        hideHistoryError();
+        const originalLabel = button.getAttribute('aria-label');
+        button.disabled = true;
+        button.setAttribute('aria-label', '분석 결과를 불러오는 중');
+        try {
+            const response = await fetch(`/api/v1/meal-analyses/${analysisId}`);
+            const payload = await readJson(response);
+            if (!response.ok) {
+                throw new Error(payload.message || '분석 결과를 불러오지 못했습니다.');
+            }
+            renderResult(payload);
+            resultPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (error) {
+            showHistoryError(
+                error.message || '분석 결과를 불러오지 못했습니다.'
+            );
+        } finally {
+            button.disabled = false;
+            if (originalLabel) {
+                button.setAttribute('aria-label', originalLabel);
+            } else {
+                button.removeAttribute('aria-label');
+            }
+        }
+    }
+
+    function renderHistoryMessage(message, error = false) {
+        historyList.replaceChildren();
+        const node = textElement('p', message, 'history-message');
+        node.classList.toggle('error', error);
+        historyList.append(node);
+    }
+
+    function showHistoryError(message) {
+        historyError.textContent = message;
+        historyError.hidden = false;
+    }
+
+    function hideHistoryError() {
+        historyError.textContent = '';
+        historyError.hidden = true;
+    }
+
+    function historyMetric(label, value) {
+        const metric = document.createElement('div');
+        metric.append(textElement('span', label), textElement('strong', value));
+        return metric;
+    }
+
+    function calorieHistoryText(min, max) {
+        if (!Number.isFinite(min) || !Number.isFinite(max)) return '-';
+        return `${formatNumber(min)}–${formatNumber(max)} kcal`;
+    }
+
+    function formatMealDate(value) {
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) return '-';
+        return new Intl.DateTimeFormat('ko-KR', {
+            year: 'numeric',
+            month: 'long',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+        }).format(date);
+    }
+
+    function mealTypeLabel(mealType) {
+        return ({
+            BREAKFAST: '아침',
+            LUNCH: '점심',
+            DINNER: '저녁',
+            SNACK: '간식'
+        })[mealType] || '식사';
     }
 
     function renderNutrition(nutrition, evaluation) {
