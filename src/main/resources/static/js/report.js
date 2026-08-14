@@ -78,7 +78,10 @@ document.addEventListener('DOMContentLoaded', () => {
                     spanGaps: true // 데이터가 없는(null) 구간을 연결해서 그려줌
                 }]
             },
-            options: { responsive: true }
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
         });
     }
 
@@ -102,15 +105,15 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 이벤트 리스너 ---
     btnMonthly.addEventListener('click', () => {
         currentMode = 'monthly';
-        btnMonthly.style.background = '#4caf50'; btnMonthly.style.color = 'white';
-        btnYearly.style.background = 'white'; btnYearly.style.color = '#4caf50';
+        btnMonthly.classList.add('active');
+        btnYearly.classList.remove('active');
         renderView();
     });
 
     btnYearly.addEventListener('click', () => {
         currentMode = 'yearly';
-        btnYearly.style.background = '#4caf50'; btnYearly.style.color = 'white';
-        btnMonthly.style.background = 'white'; btnMonthly.style.color = '#4caf50';
+        btnYearly.classList.add('active');
+        btnMonthly.classList.remove('active');
         renderView();
     });
 

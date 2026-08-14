@@ -19,11 +19,13 @@
 
 body {
     margin: 0;
+    min-width: 0;
     color: var(--ink);
     background:
             radial-gradient(circle at 85% 3%, rgba(183, 228, 109, 0.23), transparent 26rem),
             var(--paper);
     font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    overflow-x: hidden;
 }
 
 button,
@@ -82,6 +84,7 @@ textarea {
     border-radius: 999px;
     font-size: 0.88rem;
     font-weight: 700;
+    white-space: nowrap;
 }
 
 .nav-tabs a.active {
@@ -1033,7 +1036,7 @@ textarea {
 @media (max-width: 680px) {
     .topbar,
     .analysis-shell {
-        width: min(100% - 28px, 1320px);
+        width: min(100% - 24px, 1320px);
     }
 
     .topbar {
@@ -1051,11 +1054,11 @@ textarea {
 
     .hero {
         min-height: auto;
-        padding: 48px 0 40px;
+        padding: 44px 0 36px;
     }
 
     .hero h1 {
-        font-size: 3.4rem;
+        font-size: clamp(2.75rem, 14vw, 3.4rem);
     }
 
     .hero-badge {
@@ -1065,6 +1068,19 @@ textarea {
     .analysis-form,
     .result-panel {
         padding: 25px 20px;
+    }
+
+    .workspace {
+        border-radius: 21px;
+    }
+
+    .result-panel {
+        min-height: 0;
+    }
+
+    .empty-result,
+    .loading-result {
+        min-height: 430px;
     }
 
     .analysis-history {
@@ -1098,6 +1114,12 @@ textarea {
         grid-template-columns: 1fr;
     }
 
+    .field input,
+    .field select,
+    .field textarea {
+        font-size: 16px;
+    }
+
     .macro-grid {
         grid-template-columns: 1fr 1fr;
     }
@@ -1112,5 +1134,172 @@ textarea {
 
     .result-image-wrap {
         height: 250px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar,
+    .analysis-shell {
+        width: min(100% - 20px, 1320px);
+    }
+
+    .topbar {
+        min-height: 64px;
+    }
+
+    .brand {
+        display: none;
+    }
+
+    .nav-tabs {
+        width: 100%;
+        border-radius: 18px;
+    }
+
+    .nav-tabs a {
+        min-width: 0;
+        flex: 1;
+        padding: 9px 4px;
+        font-size: 0.73rem;
+        text-align: center;
+    }
+
+    .analysis-shell {
+        margin-bottom: 48px;
+    }
+
+    .hero {
+        padding: 38px 2px 30px;
+    }
+
+    .hero h1 {
+        margin-top: 10px;
+        font-size: clamp(2.45rem, 13.5vw, 3rem);
+        line-height: 0.98;
+    }
+
+    .hero p {
+        font-size: 0.86rem;
+        line-height: 1.65;
+    }
+
+    .analysis-form,
+    .result-panel {
+        padding: 22px 16px;
+    }
+
+    .workspace {
+        border-radius: 18px;
+    }
+
+    .drop-zone {
+        height: 250px;
+        border-radius: 14px;
+    }
+
+    .upload-prompt {
+        padding: 20px;
+    }
+
+    .empty-result,
+    .loading-result {
+        min-height: 390px;
+    }
+
+    .plate-illustration,
+    .scanner {
+        width: 145px;
+        height: 145px;
+        box-shadow: inset 0 0 0 19px #f0eee6;
+    }
+
+    .scanner {
+        box-shadow: inset 0 0 0 19px var(--green-soft);
+    }
+
+    .result-topline {
+        align-items: flex-start;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .result-image-wrap {
+        height: 220px;
+    }
+
+    .calorie-card,
+    .score-card {
+        padding: 18px;
+    }
+
+    .food-title-row,
+    .food-range-row {
+        align-items: flex-start;
+    }
+
+    .analysis-history {
+        padding: 25px 16px 18px;
+        border-radius: 18px;
+    }
+
+    .history-heading {
+        align-items: stretch;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .history-heading p {
+        max-width: none;
+        line-height: 1.55;
+    }
+
+    .refresh-history-button {
+        min-height: 42px;
+        align-self: flex-start;
+    }
+
+    .history-item {
+        grid-template-columns: 82px minmax(0, 1fr);
+    }
+
+    .history-thumbnail {
+        min-height: 144px;
+    }
+
+    .history-item-content {
+        padding: 13px 12px;
+    }
+
+    .history-item-topline {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .history-item time {
+        width: 100%;
+    }
+
+    .history-item h3 {
+        margin: 10px 0 12px;
+    }
+
+    .history-metrics {
+        grid-template-columns: 1fr;
+        gap: 7px;
+    }
+}
+
+@media (max-width: 340px) {
+    .nav-tabs a {
+        font-size: 0.68rem;
+    }
+
+    .history-item {
+        grid-template-columns: 1fr;
+    }
+
+    .history-thumbnail {
+        min-height: 135px;
     }
 }
